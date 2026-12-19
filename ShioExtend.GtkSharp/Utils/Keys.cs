@@ -21,18 +21,30 @@ public static partial class Keys
         => GetModifierState().HasFlagFast(ModifierType.Mod1Mask);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool IsNumLockToggled() 
-        => WindowMessageLoop.Invoke(IsNumLockToggledCore);
+    public static bool IsNumLockToggled()
+    {
+        WindowMessageLoop.ThrowIfNotInMessageLoopThread();
+        return IsNumLockToggledCore();
+    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool IsCapsLockToggled() 
-        => WindowMessageLoop.Invoke(IsCapsLockToggledCore);
+    public static bool IsCapsLockToggled()
+    {
+        WindowMessageLoop.ThrowIfNotInMessageLoopThread();
+        return IsCapsLockToggledCore();
+    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static bool IsScrollLockToggled() 
-        => WindowMessageLoop.Invoke(IsScrollLockToggledCore);
+    public static bool IsScrollLockToggled()
+    {
+        WindowMessageLoop.ThrowIfNotInMessageLoopThread();
+        return IsScrollLockToggledCore();
+    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static ModifierType GetModifierState()
-        => WindowMessageLoop.Invoke(GetModifierStateCore);
+    {
+        WindowMessageLoop.ThrowIfNotInMessageLoopThread();
+        return GetModifierStateCore();
+    }
 }

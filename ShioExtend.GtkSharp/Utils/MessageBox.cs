@@ -12,28 +12,34 @@ public static class MessageBox
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static DialogResult Show(NativeWindow owner, string text, string caption, MessageBoxFlags flags = MessageBoxFlags.Ok)
-        => WindowMessageLoop.Invoke(ShowInternal, owner, (text, caption), flags);
+    {
+        WindowMessageLoop.ThrowIfNotInMessageLoopThread();
+        return ShowInternal(owner, text, caption, flags);
+    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static DialogResult Show(Window owner, string text, string caption, MessageBoxFlags flags = MessageBoxFlags.Ok)
-        => WindowMessageLoop.Invoke(ShowInternal, owner, (text, caption), flags);
+    {
+        WindowMessageLoop.ThrowIfNotInMessageLoopThread();
+        return ShowInternal(owner, text, caption, flags);
+    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Task<DialogResult> ShowAsync(NativeWindow owner, string text, string caption, MessageBoxFlags flags = MessageBoxFlags.Ok)
-        => WindowMessageLoop.InvokeTaskAsync(ShowInternal, owner, (text, caption), flags);
+        => WindowMessageLoop.InvokeTaskAsync(ShowInternal, owner, text, caption, flags);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Task<DialogResult> ShowAsync(Window owner, string text, string caption, MessageBoxFlags flags = MessageBoxFlags.Ok)
-        => WindowMessageLoop.InvokeTaskAsync(ShowInternal, owner, (text, caption), flags);
+        => WindowMessageLoop.InvokeTaskAsync(ShowInternal, owner, text, caption, flags);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static DialogResult ShowInternal(NativeWindow owner, (string text, string caption) tuple, MessageBoxFlags flags)
-        => ShowInternal(owner.Window!, tuple, flags);
+    private static DialogResult ShowInternal(NativeWindow owner, string text, string caption, MessageBoxFlags flags)
+        => ShowInternal(owner.Window!, text, caption, flags);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static DialogResult ShowInternal(Window owner, (string text, string caption) tuple, MessageBoxFlags flags)
+    private static DialogResult ShowInternal(Window owner, string text, string caption, MessageBoxFlags flags)
     {
-        int retVal = ShowCore(owner, tuple.text, tuple.caption, flags);
+        int retVal = ShowCore(owner, text, caption, flags);
         if (retVal >= 0)
             return (DialogResult)retVal;
         return retVal switch
