@@ -181,13 +181,20 @@ public sealed class DropdownBox : UIElement
     }
 
     private void Items_BeforeAdd(object? sender, BeforeListAddOrRemoveEventArgs<string> args)
-        => _listBox.Insert(CreateItemLabel(args.Item), -1);
+    {
+        WindowMessageLoop.ThrowIfNotInMessageLoopThread();
+        _listBox.Insert(CreateItemLabel(args.Item), -1);
+    }
 
     private void Items_BeforeInsert(object? sender, BeforeListModifyEventArgs<string> args)
-        => _listBox.Insert(CreateItemLabel(args.Item), args.Index);
+    {
+        WindowMessageLoop.ThrowIfNotInMessageLoopThread();
+        _listBox.Insert(CreateItemLabel(args.Item), args.Index);
+    }
 
     private void Items_BeforeModify(object? sender, BeforeListModifyEventArgs<string> args)
     {
+        WindowMessageLoop.ThrowIfNotInMessageLoopThread();
         ListBoxRow? row = _listBox.GetRowAtIndex(args.Index);
         if (row is null)
             return;
@@ -199,6 +206,7 @@ public sealed class DropdownBox : UIElement
 
     private void Items_BeforeClear(object? sender, CancelEventArgs args)
     {
+        WindowMessageLoop.ThrowIfNotInMessageLoopThread();
         ListBox listBox = _listBox;
         foreach (Widget child in listBox.Children)
             child.Destroy();
@@ -209,6 +217,7 @@ public sealed class DropdownBox : UIElement
     {
         if (sender is not ObservableList<string> list)
             return;
+        WindowMessageLoop.ThrowIfNotInMessageLoopThread();
         ListBox listBox = _listBox;
         ListBoxRow? row = listBox.GetRowAtIndex(list.IndexOf(args.Item));
         if (row is null)
@@ -220,6 +229,7 @@ public sealed class DropdownBox : UIElement
 
     private void Items_BeforeRemoveAt(object? sender, BeforeListModifyEventArgs<string> args)
     {
+        WindowMessageLoop.ThrowIfNotInMessageLoopThread();
         ListBox listBox = _listBox;
         ListBoxRow? row = listBox.GetRowAtIndex(args.Index);
         if (row is null)
