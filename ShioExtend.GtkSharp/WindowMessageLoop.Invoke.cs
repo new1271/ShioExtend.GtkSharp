@@ -17,15 +17,24 @@ partial class WindowMessageLoop
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static bool TryPostInvokeMessage()
     {
-        if (MathHelper.ToBooleanUnsafe(Atomics.CompareExchange(ref _invokeBarrier, Booleans.TrueInt, Booleans.FalseInt)))
-            return Atomics.Read(ref _isStarted) != 0;
-
-        if (Atomics.Read(ref _isStarted) != 0)
+        if (Atomics.CompareExchange(ref _invokeBarrier, 1, 0) != 0)
         {
-            GLib.Idle.Add(priority: GLib.Priority.DefaultIdle, InvokeIdleHandler.HandlerDelegate);
-            return true;
+            DebugHelper.WriteLine("Duplicate Invoke call!");
+            return Atomics.Read(ref _isStarted) != 0;
         }
-        return false;
+        try
+        {
+            if (Atomics.Read(ref _isStarted) != 0)
+            {
+                GLib.Idle.Add(priority: GLib.Priority.DefaultIdle, InvokeIdleHandler.HandlerDelegate);
+                return true;
+            }
+            return false;
+        }
+        finally
+        {
+            Atomics.Write(ref _invokeBarrier, 0);
+        }
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
